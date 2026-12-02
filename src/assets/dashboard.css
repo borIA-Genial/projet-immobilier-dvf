@@ -103,6 +103,28 @@ h1, h2, h3, p, dl, dt, dd { margin: 0; }
 .carte-graphique h3 { padding: 17px 19px 0; font-size: 1.035rem; line-height: 1.32; font-weight: 650; letter-spacing: -.018em; }
 .lecture-graphique { margin: 5px 19px 0; color: var(--texte-doux); font-size: .83rem; line-height: 1.45; }
 .graphique { width: 100%; min-width: 0; min-height: 0; }
+.carte-geographique {
+  grid-column: 1 / -1; min-width: 0; padding: 18px 20px 14px;
+  border: 1px solid var(--trait); border-radius: 9px; background: var(--surface);
+}
+.entete-carte { display: flex; justify-content: space-between; gap: 12px 24px; align-items: flex-start; }
+.entete-carte h3 { font-size: 1.035rem; font-weight: 650; }
+#lecture-carte, .aide-carte, .source-carte { color: var(--texte-doux); font-size: .83rem; line-height: 1.45; }
+#lecture-carte { margin-top: 4px; }
+#commandes-carte { min-width: 180px; }
+.graphique-carte { height: clamp(370px, 42vw, 490px); margin-block: 8px; }
+.legende-carte { display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 0; margin: 0; list-style: none; }
+.legende-carte li { display: inline-flex; align-items: center; gap: 6px; font-size: .82rem; }
+.pastille-carte { width: 14px; height: 11px; border: 1px solid #71849a80; border-radius: 2px; }
+.aide-carte { margin-top: 8px; }
+.source-carte { margin-top: 4px; font-size: .74rem; }
+.source-carte a { color: inherit; }
+@media (max-width: 520px) {
+  .carte-geographique { padding: 14px 12px; }
+  .entete-carte { flex-direction: column; }
+  #commandes-carte { align-self: stretch; }
+  .graphique-carte { height: 340px; }
+}
 .comparateur { min-width: 0; margin-top: 34px; padding: 21px; background: #edf3fa; border: 1px solid #bfcedf; border-top: 3px solid var(--bleu); border-radius: 9px; }
 .comparateur .entete-section { margin-bottom: 5px; }
 .comparateur .compar-contexte { color: #234f7b; font-size: .89rem; font-weight: 600; }

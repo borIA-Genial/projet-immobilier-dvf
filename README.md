@@ -55,7 +55,7 @@ En Gironde, les appartements vendus en mars 2025 affichaient donc un prix média
 | Section | Comment l’utiliser |
 |---|---|
 | Évolution mensuelle | La courbe donne le prix médian et les barres donnent le nombre de ventes. Le survol indique la valeur du mois et sa variation annuelle. Cliquer sur un mois actualise les indicateurs. Les poignées du curseur délimitent l’historique. |
-| Comparaison des départements | Le nuage de points rapproche les variations annuelles de prix et de ventes. Le classement montre les huit premiers départements par volume et ajoute celui sélectionné s’il se situe plus bas. Cliquer sur un département affiche son marché. Choisir une région limite la comparaison à cette région. |
+| Comparaison des départements | La carte colore chaque département selon son prix médian au m² pour le mois choisi. Survoler un département affiche son prix et son nombre de ventes. Un clic sur un département couvert par DVF le sélectionne aussi dans les autres graphiques. Le menu « Territoire affiché » permet d’explorer la métropole et les cinq départements d’outre-mer. Choisir une région dans les filtres généraux cadre directement la carte sur cette région. Le nuage de points compare les variations annuelles de prix et de ventes. Le classement situe le département parmi les marchés les plus actifs. |
 | Calendrier et tendances annuelles | Les barres empilées mesurent, chaque mois, la part des départements comparables dont les prix et les ventes ont évolué en sens opposés. Le calendrier permet de repérer la saisonnalité des ventes d’un département. Survoler une case déplace le cadre et cliquer sélectionne le mois. |
 | Comparer des périodes | Tout en bas, choisir un **mois de départ** et un **mois d’arrivée** pour comparer les prix et les ventes du même département. Les deux graphiques affichent les dates choisies. L’écart se calcule en soustrayant la valeur de départ à la valeur d’arrivée. |
 
@@ -76,6 +76,8 @@ Le premier graphique compare **le prix de mars** dans les deux années, soit une
 ## Données, modèle et limites
 
 Les prix et volumes proviennent du fichier public **Statistiques mensuelles DVF** de data.gouv.fr, mis à jour le 21 octobre 2026 et diffusé sous Licence Ouverte 2.0. Le fichier SQL livre un extrait reproductible pour les appartements à l’échelle départementale. Une ligne correspond à **un département et un mois**. [Fichier mensuel et licence](https://www.data.gouv.fr/datasets/statistiques-dvf?resource_id=03fba98d-885b-43c0-8986-d299cabc29da)
+
+**Carte des prix.** Les [contours livrés avec le projet](data/contours-departements-2026.geojson) proviennent du jeu « Contours administratifs » de data.gouv.fr, millésime 2026, simplifié à 1 000 m (licence ODbL). Ce fichier fournit les formes des territoires. Dash les associe aux mesures DVF du mois par code départemental et les affiche sur un fond local. Les cinq classes de prix gardent les mêmes seuils dans le temps. Le gris indique un prix indisponible et le contour foncé identifie la sélection. Le chargement de la carte, le zoom et les clics fonctionnent sans clé et sans appel à un service cartographique externe. L’API Découpage administratif intervient lors de la préparation des régions par le pipeline. [Source des contours](https://www.data.gouv.fr/datasets/contours-administratifs) · [Licence ODbL](https://opendatacommons.org/licenses/odbl/1-0/)
 
 ![Schéma des trois tables. Les statistiques mensuelles relient les départements aux mois par deux clés étrangères.](docs/schema.png)
 
@@ -104,6 +106,7 @@ Pour retrouver les **665 ventes de la Gironde en mars 2025**, suivre cette valeu
 | [src/config.py](src/config.py) | Les deux scripts Python utilisent la même fonction de connexion à MySQL. Les identifiants sont lus dans le fichier local `.env`. |
 | [src/pipeline.py](src/pipeline.py) | `read_sql` lit la vue. L’API publique Découpage administratif fournit la région par code départemental. La jointure pandas rattache la Gironde à la Nouvelle-Aquitaine. Le classement identifie les marchés les plus actifs pour le réseau d’agences. À volume égal, deux départements partagent le même rang. [Réponse de l’API utilisée](https://geo.api.gouv.fr/departements?fields=code,region) |
 | [src/dashboard.py](src/dashboard.py) | Dash lit la table de résultats au démarrage. Un *callback* est une fonction qui se déclenche quand une sélection change. Il retrouve la ligne du département et du mois, puis actualise les indicateurs et les graphiques concernés. |
+| [src/carte.py](src/carte.py) | Associe les prix du mois aux contours locaux par code départemental. Le code est conservé comme texte pour reconnaître l’Ain (`01`), la Corse (`2A`, `2B`) et les départements d’outre-mer. |
 | [src/periodes.py](src/periodes.py) | Les calculs distinguent le mois civil précédent, le dernier mois de chaque période et le volume sur l’intervalle entier. |
 | [src/graphiques.py](src/graphiques.py) et [src/interface.py](src/interface.py) | Le premier fichier transforme les valeurs en figures Plotly. Le second place à l’écran les filtres, les indicateurs et les graphiques. |
 
@@ -136,6 +139,8 @@ FROM projet_immobilier_dvf.resultats_marche_mensuel;
 ```
 
 Dans Dash, choisir ensuite la Gironde en mars 2025 et retrouver les 665 ventes. Dans le comparateur, reprendre les deux trimestres de l’exemple ci-dessus. Pour vérifier le traitement des données manquantes, choisir la Haute-Marne et la période d’avril à juin 2026. Le détail doit signaler **1 mois renseigné sur 3**.
+
+Sur la carte, la Gironde passe de **3 477 €/m² en mars 2025** à **3 636 €/m² en avril**, ce qui franchit le seuil de couleur de 3 500 €/m². Le prix de la Haute-Marne est indisponible en juin 2026. Les tests de la carte vérifient les 101 contours servis en local, les sélections autorisées, les prix mensuels et la distinction entre zéro vente et un prix inconnu.
 
 Les tests automatisés vérifient les indicateurs du bandeau et le rang selon le périmètre choisi. Pour les deux graphiques du comparateur, ils couvrent aussi les prix de fin de période, les moyennes sur des durées différentes, les dates inversées et la distinction entre mois absent et zéro vente. Depuis la racine du projet, avec l’environnement Python activé, lancer la commande suivante. Les tests utilisent des données d’exemple et peuvent s’exécuter sans connexion à MySQL ni à l’API.
 

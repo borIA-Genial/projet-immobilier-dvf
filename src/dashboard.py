@@ -11,12 +11,14 @@ from functools import lru_cache
 import pandas as pd
 from dash import ClientsideFunction, Dash, Input, Output, State, ctx, html, no_update
 from dash.exceptions import PreventUpdate
+from flask import Response, request
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
+from carte import URL_CONTOURS, contours_departements, figure_carte
 from config import creer_moteur
 from graphiques import figure_calendrier, figure_divergences, figures_marche, figures_periodes
-from interface import creer_layout, tableau_periodes
+from interface import ZONES_CARTE, creer_layout, tableau_periodes
 from periodes import (
     classe_variation, lecture_comparaison, libelle_mois, lignes_comparaison, mois_precedent, montant, nombre_fr,
     periodes_initiales, pourcentage_annuel, variation_mensuelle,
@@ -159,6 +161,49 @@ def creer_application(donnees: pd.DataFrame) -> Dash:
     app.layout = creer_layout(options_regions, options_departements("toutes"), options_mois, initial,
                               mois_initial, periodes_initiales(mois_initial, mois))
 
+    # Les limites géographiques sont identiques pour tous les mois. Dash les sert
+    # depuis le projet une seule fois par version ; les callbacks échangent ensuite
+    # les prix, les ventes et les codes des départements, sans répéter les polygones.
+    contours_json = app.server.json.dumps(contours_departements(), separators=(",", ":")).encode()
+
+    @app.server.get(URL_CONTOURS)
+    def servir_contours():
+        reponse = Response(contours_json, mimetype="application/geo+json")
+        reponse.cache_control.private = True
+        reponse.cache_control.max_age = 86400
+        reponse.add_etag()
+        return reponse.make_conditional(request)
+
+    @app.callback(
+        Output("zone-carte", "value"), Output("commandes-carte", "hidden"),
+        Input("departement", "value"), Input("region", "value"),
+    )
+    def cadrer_selection(departement, region):
+        # Choisir la Réunion dans le filtre général doit aussi la rendre visible.
+        # Le menu de cadrage permet de parcourir l'outre-mer à l'échelle nationale.
+        # Pour une région précise, la carte se cadre directement sur ses contours.
+        zone = departement if departement in ZONES_CARTE else "metropole"
+        return zone, region != "toutes"
+
+    @app.callback(
+        Output("carte-prix", "figure"), Output("lecture-carte", "children"),
+        Input("region", "value"), Input("departement", "value"),
+        Input("mois", "value"), Input("zone-carte", "value"),
+    )
+    def afficher_carte(region, departement, date, zone):
+        if departement not in historiques or date not in mois or zone not in ZONES_CARTE:
+            raise PreventUpdate
+        comparaison = donnees[donnees.date_mois == date]
+        if region != "toutes":
+            comparaison = comparaison[comparaison.code_region == region]
+            libelle_zone = regions.loc[regions.code_region == region, "nom_region"]
+            if libelle_zone.empty:
+                raise PreventUpdate
+            lieu = libelle_zone.iloc[0]
+        else:
+            lieu = ZONES_CARTE.get(zone, "France métropolitaine")
+        return figure_carte(comparaison, departement, date, region, zone), f"{lieu} · {libelle_mois(date)}"
+
     @lru_cache(maxsize=len(regions) + 1)
     def divergences_du_perimetre(region):
         # À données identiques, ce comptage dépend uniquement de la région. Changer
@@ -228,7 +273,7 @@ def creer_application(donnees: pd.DataFrame) -> Dash:
         inputs={
             "region": Input("region", "value"), "periode": Input("periode", "value"),
             "clics": {nom: Input(nom, "clickData") for nom in
-                      ("prix", "ventes", "nuage", "classement", "divergences", "calendrier")},
+                      ("prix", "ventes", "nuage", "classement", "divergences", "calendrier", "carte-prix")},
             "departement": State("departement", "value"), "date": State("mois", "value"),
             "anciens_mois": State("mois", "options"),
         },
@@ -257,6 +302,13 @@ def creer_application(donnees: pd.DataFrame) -> Dash:
         if not clic or not clic.get("points"):
             raise PreventUpdate
         point = clic["points"][0]
+        if origine == "carte-prix":
+            # Un contour gris reste consultable au survol. Seuls les départements
+            # présents dans le filtre courant peuvent devenir la sélection commune.
+            code = point.get("location")
+            if code != departement and code in {d["value"] for d in options_departements(region)}:
+                return no_update, code, no_update, no_update
+            raise PreventUpdate
         # Pour une cellule Plotly, les coordonnées identifient le mois et l'année.
         if origine == "calendrier":
             numero_mois, annee = point.get("x"), point.get("y")

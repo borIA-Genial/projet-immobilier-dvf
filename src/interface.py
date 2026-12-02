@@ -6,7 +6,42 @@ zone de la page à une entrée ou à une sortie des callbacks de dashboard.py.
 
 from dash import dcc, html
 
+from carte import CLASSES_PRIX, SANS_PRIX
 from periodes import classe_variation
+
+ZONES_CARTE = {
+    "metropole": "France métropolitaine", "971": "Guadeloupe", "972": "Martinique",
+    "973": "Guyane", "974": "La Réunion", "976": "Mayotte",
+}
+
+
+def carte_des_prix():
+    """Affiche les prix avec une échelle identique d'un mois et d'une région à l'autre."""
+    legende = [
+        html.Li([html.Span(className="pastille-carte", style={"backgroundColor": couleur}), texte])
+        for _, couleur, texte in CLASSES_PRIX
+    ]
+    legende.append(html.Li([
+        html.Span(className="pastille-carte", style={"backgroundColor": SANS_PRIX}), "Prix indisponible",
+    ]))
+    return html.Article([
+        html.Div([
+            html.Div([html.H3("Prix médian au m² par département"), html.P(id="lecture-carte")]),
+            html.Div(filtre("zone-carte", "Territoire affiché", [
+                {"value": code, "label": nom} for code, nom in ZONES_CARTE.items()
+            ], "metropole"), id="commandes-carte"),
+        ], className="entete-carte"),
+        dcc.Graph(id="carte-prix", className="graphique graphique-carte", responsive=True, config={
+            "displayModeBar": True, "displaylogo": False, "scrollZoom": False,
+            "modeBarButtons": [["zoomInMap", "zoomOutMap", "resetViewMap"]],
+        }),
+        html.Ul(legende, className="legende-carte", **{"aria-label": "Prix médian en euros par mètre carré"}),
+        html.P("Le contour foncé indique le département sélectionné. Survolez un département pour lire son prix et ses ventes.",
+               className="aide-carte"),
+        html.P([html.A("Contours administratifs · data.gouv.fr",
+                       href="https://www.data.gouv.fr/datasets/contours-administratifs"), " · ",
+                html.A("ODbL", href="https://opendatacommons.org/licenses/odbl/1-0/")], className="source-carte"),
+    ], className="carte-geographique")
 
 
 def filtre(identifiant, libelle, options, valeur):
@@ -289,6 +324,7 @@ def creer_layout(options_regions, options_departements, options_mois, departemen
                         "comparaison-departements", "Comparaison des départements",
                         "Cliquez sur un département pour explorer son marché.",
                         [
+                            carte_des_prix(),
                             carte_graphique(
                                 "nuage", "Évolution des prix et des ventes sur un an",
                                 description="Un point par département comparable. Le losange situe votre sélection.",
