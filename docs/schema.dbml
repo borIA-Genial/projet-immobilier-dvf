@@ -1,0 +1,28 @@
+Table departements {
+  code_departement varchar(3) [pk, not null]
+  nom_departement varchar(100) [not null]
+}
+
+Table mois {
+  date_mois date [pk, not null]
+  annee smallint [not null]
+  numero_mois tinyint [not null]
+
+  checks {
+    `DAYOFMONTH(date_mois) = 1 AND annee = YEAR(date_mois) AND numero_mois = MONTH(date_mois)`
+  }
+}
+
+Table statistiques_mensuelles {
+  code_departement varchar(3) [not null]
+  date_mois date [not null]
+  prix_median_m2_appartement decimal(10,2) [check: `prix_median_m2_appartement >= 0`]
+  nb_ventes_appartement int [not null, check: `nb_ventes_appartement >= 0`]
+
+  indexes {
+    (code_departement, date_mois) [pk]
+  }
+}
+
+Ref: statistiques_mensuelles.code_departement > departements.code_departement
+Ref: statistiques_mensuelles.date_mois > mois.date_mois

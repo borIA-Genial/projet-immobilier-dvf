@@ -1,0 +1,202 @@
+/* Le bleu rassemble les valeurs et les repères de navigation. Seules les
+   variations numériques prennent une couleur de hausse ou de baisse. */
+:root {
+  color-scheme: light;
+  --encre: #182e49;
+  --texte-doux: #4a6078;
+  --bleu: #175899;
+  --hausse: #137043;
+  --baisse: #ad293b;
+  --papier: #f5f7fb;
+  --surface: #ffffff;
+  --trait: #cbd7e4;
+  --serif: Baskervville, Baskerville, "Iowan Old Style", Georgia, serif;
+  --sans: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--papier); color: var(--encre); font-family: var(--sans); }
+h1, h2, h3, p, dl, dt, dd { margin: 0; }
+.conteneur { width: min(100% - 88px, 1320px); margin-inline: auto; }
+.bandeau { color: #ffffff; background: #173652; }
+.barre-marque { min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.marque { display: flex; align-items: center; gap: 10px; font-size: .92rem; font-weight: 650; letter-spacing: .012em; }
+.marque-signe { flex: 0 0 23px; height: 22px; background: linear-gradient(90deg, #b8d8ff 29%, transparent 29% 36%, #b8d8ff 36% 64%, transparent 64% 71%, #b8d8ff 71%); clip-path: polygon(0 56%, 30% 56%, 30% 28%, 65% 28%, 65% 0, 100% 0, 100% 100%, 0 100%); }
+.couverture { color: #d7e5f3; font-size: .81rem; font-variant-numeric: tabular-nums; }
+.titre-page { padding: clamp(24px, 2.5vw, 37px) 0 23px; }
+.titre-page h1, #contexte, .entete-section h2 { font-family: var(--serif); font-weight: 500; }
+.titre-page h1 { font-size: clamp(2.6rem, 4.4vw, 4.35rem); line-height: 1.03; letter-spacing: -.05em; }
+.titre-page p { margin-top: 8px; color: var(--texte-doux); font-size: 1rem; line-height: 1.45; }
+.filtres {
+  display: grid; grid-template-columns: 1.06fr 1.15fr .94fr 1.2fr; align-items: start; gap: 18px;
+  padding: 14px 19px 16px; border: 1px solid var(--trait); border-radius: 9px; background: #edf2f7;
+}
+.filtre { min-width: 0; }
+.filtre label, .libelle-filtre { display: block; margin-bottom: 6px; color: #354d68; font-size: .81rem; font-weight: 650; line-height: 1.25; }
+.filtre .select-dvf, .filtre .dash-dropdown { color: var(--encre); font: 500 .9rem var(--sans); }
+.filtre .dash-dropdown-trigger { min-height: 40px; border-color: #afc0d3; border-radius: 5px; background-color: var(--surface); color: var(--encre); }
+.select-dvf, .curseur-periode, .dash-dropdown-content { --Dash-Fill-Interactive-Strong: var(--bleu); --Dash-Stroke-Interactive: var(--bleu); --Dash-Fill-Interactive-Weak: #e6f0fa; --Dash-Text-Strong: var(--encre); }
+.dash-dropdown-content { font-family: var(--sans); font-size: .9rem; }
+.observatoire :focus-visible { outline: 2px solid var(--bleu); outline-offset: 3px; }
+.filtre-periode { padding-left: 18px; border-left: 1px solid #c2cfdd; }
+.filtre-periode .libelle-filtre { margin-bottom: 2px; }
+#periode-libelle { display: block; color: var(--encre); font-size: .81rem; font-variant-numeric: tabular-nums; line-height: 1.35; }
+/* Dash place les années en position absolue au bas du curseur. Nous réservons
+   une ligne sous le rail, et 10 px de chaque côté pour les années extrêmes.
+   La largeur tient compte de ces marges, y compris dans une colonne étroite. */
+.curseur-periode { width: calc(100% - 20px); margin: 2px 10px 0; }
+.curseur-periode .dash-slider-root.has-marks { height: 36px; padding: 8px 0 24px; }
+.curseur-periode .dash-slider-mark { color: var(--texte-doux); font-size: .68rem; line-height: 12px; }
+.curseur-periode .dash-slider-mark::before { height: 3px; width: 1px; background: #70859e; }
+.curseur-periode .dash-slider-thumb { width: 15px; height: 15px; border-color: var(--surface); }
+
+/* Le nom du département et le mois portent sur les quatre mesures. Le lecteur
+   parcourt d'abord le niveau et la variation du prix, puis les mêmes repères
+   pour les ventes. Cet ordre est conservé sur deux rangées sur petit écran. */
+.synthese {
+  margin-top: 18px; padding: 16px 24px 21px; border-radius: 10px;
+  color: var(--encre); border: 1px solid #b5c9df; border-top: 3px solid #2d649b;
+  background: linear-gradient(110deg, #e6eff9, #edf3fa 65%, #e8f1fa);
+}
+#contexte { display: flex; align-items: last baseline; gap: 18px; color: #163f67; font-size: clamp(1.45rem, 2.1vw, 1.95rem); line-height: 1.15; letter-spacing: -.02em; }
+#contexte::after { content: ""; flex: 1; min-width: 14px; height: 1px; transform: translateY(calc(-.5ex + .5px)); background: #acbfd2; }
+.contexte-libelle { min-width: 0; overflow-wrap: anywhere; }
+#contexte-mois { white-space: nowrap; }
+/* Un « ex » mesure la hauteur du x minuscule. Le centre du disque se place
+   à mi-hauteur des minuscules, même quand la police ou la taille change. */
+#contexte-mois:not(:empty)::before {
+  content: ""; display: inline-block; width: .12em; height: .12em; margin-inline: .04em .25em;
+  vertical-align: calc(.5ex - .06em); border-radius: 50%; background: currentColor;
+}
+.indicateurs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 16px; }
+.indicateur { min-width: 0; padding-inline: clamp(12px, 1.6vw, 25px); }
+.indicateur:first-child { padding-left: 0; }
+.indicateur:last-child { padding-right: 0; }
+.indicateur + .indicateur { border-left: 1px solid #b8c9da; }
+.indicateur dt { font-weight: 600; color: #344e68; font-size: .85rem; line-height: 1.35; }
+.indicateur dd { margin-top: 6px; color: #164a7a; font-size: clamp(1.7rem, 2.65vw, 2.65rem); line-height: 1.08; font-weight: 570; letter-spacing: -.045em; font-variant-numeric: tabular-nums; }
+.indicateur .detail-indicateur { margin-top: 6px; color: #425d78; font-size: .81rem; font-weight: 450; line-height: 1.42; letter-spacing: 0; overflow-wrap: anywhere; }
+#statut { color: #294c70; font-size: .87rem; line-height: 1.5; margin-top: 12px; }
+#statut:empty { display: none; }
+
+/* Ces classes ne changent que la couleur. Le montant conserve sa taille,
+   son alignement et son signe, qu'il s'agisse d'une hausse ou d'une baisse. */
+.observatoire .variation-hausse { color: var(--hausse); }
+.observatoire .variation-baisse { color: var(--baisse); }
+.observatoire .variation-stable { color: #24527e; }
+.observatoire .variation-indisponible { color: var(--texte-doux); }
+
+.navigation-sections { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 6px; padding-block: 7px; margin-top: 6px; border-bottom: 1px solid var(--trait); }
+.navigation-sections a { display: inline-flex; align-items: center; justify-content: center; min-height: 38px; padding: 6px 12px; border-radius: 5px; color: #1f5181; font-size: .85rem; font-weight: 620; line-height: 1.35; text-decoration: none; }
+.navigation-sections a:last-child { margin-left: auto; background-color: #dfebf6; }
+.navigation-sections a:hover, .navigation-sections a:focus-visible { background: #d8e6f5; text-decoration: underline; text-underline-offset: 3px; }
+.section-graphiques, .comparateur { scroll-margin-top: 14px; }
+.section-graphiques { margin-top: 32px; }
+.entete-section { display: flex; align-items: baseline; justify-content: space-between; gap: 12px 20px; margin-bottom: 12px; }
+.entete-section h2 { font-size: clamp(1.75rem, 2.35vw, 2.25rem); line-height: 1.15; letter-spacing: -.035em; }
+.entete-section p { color: var(--texte-doux); font-size: .84rem; line-height: 1.45; }
+.grille-graphiques { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.carte-graphique {
+  display: grid; grid-template-rows: 1fr var(--hauteur-graphique, 256px); min-width: 0; overflow: hidden;
+  border: 1px solid var(--trait); border-radius: 9px; background: var(--surface); box-shadow: 0 2px 6px #152b4808;
+}
+.carte-graphique h3 { padding: 17px 19px 0; font-size: 1.035rem; line-height: 1.32; font-weight: 650; letter-spacing: -.018em; }
+.lecture-graphique { margin: 5px 19px 0; color: var(--texte-doux); font-size: .83rem; line-height: 1.45; }
+.graphique { width: 100%; min-width: 0; min-height: 0; }
+.comparateur { min-width: 0; margin-top: 34px; padding: 21px; background: #edf3fa; border: 1px solid #bfcedf; border-top: 3px solid var(--bleu); border-radius: 9px; }
+.comparateur .entete-section { margin-bottom: 5px; }
+.comparateur .compar-contexte { color: #234f7b; font-size: .89rem; font-weight: 600; }
+.comparateur .carte-graphique { display: flex; flex-direction: column; }
+.compar-details { margin-top: 16px; }
+.compar-details summary { width: fit-content; min-height: 36px; padding-block: 8px; color: #234f7b; cursor: pointer; font-size: .9rem; font-weight: 650; }
+.compar-details summary:focus-visible { outline: 2px solid var(--bleu); outline-offset: 3px; }
+#compar-message { margin-top: 5px; color: var(--texte-doux); font-size: .85rem; line-height: 1.45; }
+/* En mode mois, les deux dates restent côte à côte. Le mode plages dévoile
+   un champ de début pour chacune et active les intitulés spécifiques aux
+   périodes dans les graphiques qui suivent le formulaire. display:none retire
+   les champs masqués du parcours au clavier comme de l'arbre d'accessibilité. */
+.option-plages { margin-top: 7px; color: #294e70; font-size: .88rem; }
+.option-plages .dash-options-list-option { display: inline-flex; align-items: center; gap: 8px; min-height: 34px; cursor: pointer; }
+.option-plages .libelle-option-plages { line-height: 1.35; }
+.option-plages input { width: 16px; height: 16px; margin: 0; accent-color: var(--bleu); }
+.option-plages { --Dash-Fill-Interactive-Strong: var(--bleu); --Dash-Stroke-Interactive: var(--bleu); }
+.mode-mois legend, .mode-mois .compar-bornes > .filtre:first-child,
+.mode-mois .libelle-plages, .mode-mois ~ .grille-graphiques .libelle-plages,
+.mode-mois ~ .grille-graphiques .lecture-graphique,
+.mode-plages .libelle-mois, .mode-plages ~ .grille-graphiques .libelle-mois { display: none; }
+.mode-mois .compar-periode { min-width: 0; border: 0; padding: 0; }
+.mode-mois .compar-bornes { grid-template-columns: minmax(0, 1fr); }
+.compar-commandes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-block: 5px 16px; }
+.compar-periode { min-width: 0; margin: 0; padding: 8px 12px 12px; border: 1px solid var(--trait); border-radius: 5px; }
+.compar-periode legend { padding-inline: 5px; color: var(--encre); font-size: .87rem; font-weight: 650; }
+.compar-bornes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+#compar-message:not(:empty) { margin: 0 0 12px; color: var(--encre); }
+#compar-message:empty { margin: 0; }
+#compar-message:has(.mesure-comparaison) { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+.mesure-comparaison { min-width: 0; }
+.mesure-comparaison strong { white-space: normal; }
+.tableau-periodes { width: 100%; border-collapse: collapse; font-size: .85rem; line-height: 1.35; font-variant-numeric: tabular-nums; }
+.tableau-periodes th, .tableau-periodes td { text-align: right; padding: 8px; border-top: 1px solid var(--trait); }
+.tableau-periodes thead th { color: var(--texte-doux); background: #e4edf7; font-size: .76rem; font-weight: 600; }
+.tableau-periodes th:first-child { text-align: left; }
+.tableau-periodes tbody th { font-weight: 600; }
+
+footer { margin-top: 35px; border-top: 1px solid var(--trait); }
+.sources { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 18px; padding-block: 18px 22px; font-size: .82rem; line-height: 1.4; color: var(--texte-doux); }
+.sources span { font-weight: 650; }
+.sources a { color: #21598d; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+@media (min-width: 1550px) { .carte-graphique { --hauteur-graphique: 280px; } }
+@media (max-width: 900px) {
+  .conteneur { width: calc(100% - 44px); }
+  .filtres { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px 20px; }
+  .filtre-periode { padding-left: 0; border-left: 0; }
+  .indicateurs { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 13px; }
+  .indicateur:nth-child(odd) { padding-left: 0; border-left: 0; }
+  .indicateur:nth-child(even) { padding-right: 0; }
+  .indicateur:nth-child(n+3) { border-top: 1px solid #b8c9da; padding-top: 12px; }
+  .entete-section { align-items: flex-start; }
+}
+/* Les graphiques s'empilent, puis le détail des périodes passe d'un tableau
+   large à des valeurs étiquetées que l'on peut lire sans défilement horizontal. */
+@media (max-width: 680px) {
+  .conteneur { width: calc(100% - 28px); }
+  .barre-marque { min-height: 44px; }
+  .couverture { font-size: .72rem; }
+  .titre-page { padding-block: 22px 18px; }
+  .titre-page h1 { font-size: clamp(2.4rem, 7.3vw, 3rem); }
+  .titre-page p { font-size: .91rem; }
+  .filtres { padding: 12px; gap: 13px 11px; }
+  .filtre .select-dvf, .filtre .dash-dropdown { font-size: .85rem; }
+  #periode-libelle { font-size: .76rem; }
+  .synthese { margin-top: 13px; padding: 14px 15px 16px; }
+  .indicateurs { margin-top: 13px; }
+  .indicateur dt { font-size: .77rem; }
+  .indicateur dd { font-size: clamp(1.47rem, 4.8vw, 1.9rem); }
+  .indicateur .detail-indicateur { font-size: .77rem; }
+  .navigation-sections { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .navigation-sections a { justify-content: flex-start; padding-inline: 8px; font-size: .82rem; }
+  .navigation-sections a:last-child { margin-left: 0; }
+  .comparateur { padding: 15px 11px; }
+  .compar-commandes { gap: 9px; }
+  .compar-commandes.mode-plages { grid-template-columns: minmax(0, 1fr); }
+  .compar-bornes { gap: 8px; }
+  .compar-periode { padding: 5px 8px 9px; }
+  .tableau-periodes, .tableau-periodes tbody { display: block; }
+  .tableau-periodes thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .tableau-periodes tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 12px; row-gap: 8px; align-items: start; padding-block: 10px; border-top: 1px solid var(--trait); }
+  .tableau-periodes td, .tableau-periodes th { padding: 0; border: 0; text-align: left; }
+  .tableau-periodes tbody th { grid-column: 1 / -1; grid-row: 1; align-self: center; }
+  .tableau-periodes td[data-libelle]::before { content: attr(data-libelle); display: block; margin-bottom: 2px; color: var(--texte-doux); font-size: .7rem; }
+  .entete-section { display: block; }
+  .entete-section p { margin-top: 5px; }
+  .section-graphiques { margin-top: 24px; }
+  .grille-graphiques { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .carte-graphique h3 { padding: 15px 14px 0; }
+  .lecture-graphique { margin-inline: 14px; }
+  .carte-graphique { --hauteur-graphique: 255px; }
+}
+@media (max-width: 430px) {
+  .indicateur dt { min-height: 2.7em; }
+  .indicateur dd { overflow-wrap: anywhere; }
+  .filtre label, .libelle-filtre { font-size: .77rem; }
+}
