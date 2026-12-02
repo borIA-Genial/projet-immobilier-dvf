@@ -185,13 +185,23 @@ def creer_application(donnees: pd.DataFrame) -> Dash:
         zone = departement if departement in ZONES_CARTE else "metropole"
         return zone, region != "toutes"
 
+    app.clientside_callback(
+        ClientsideFunction(namespace="dvfCarte", function_name="mesurerCadre"),
+        Output("taille-carte", "data"), Input("cadre-carte", "id"),
+    )
+
     @app.callback(
         Output("carte-prix", "figure"), Output("lecture-carte", "children"),
         Input("region", "value"), Input("departement", "value"),
         Input("mois", "value"), Input("zone-carte", "value"),
+        Input("taille-carte", "data"),
     )
-    def afficher_carte(region, departement, date, zone):
+    def afficher_carte(region, departement, date, zone, taille):
         if departement not in historiques or date not in mois or zone not in ZONES_CARTE:
+            raise PreventUpdate
+        if not isinstance(taille, list) or len(taille) != 2 or not all(
+            isinstance(cote, int) and cote > 40 for cote in taille
+        ):
             raise PreventUpdate
         comparaison = donnees[donnees.date_mois == date]
         if region != "toutes":
@@ -202,7 +212,7 @@ def creer_application(donnees: pd.DataFrame) -> Dash:
             lieu = libelle_zone.iloc[0]
         else:
             lieu = ZONES_CARTE.get(zone, "France métropolitaine")
-        return figure_carte(comparaison, departement, date, region, zone), f"{lieu} · {libelle_mois(date)}"
+        return figure_carte(comparaison, departement, date, region, zone, taille), f"{lieu} · {libelle_mois(date)}"
 
     @lru_cache(maxsize=len(regions) + 1)
     def divergences_du_perimetre(region):

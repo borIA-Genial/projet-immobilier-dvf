@@ -1,6 +1,7 @@
 """Vérifie les contours locaux et la sélection d'un département par la carte Dash."""
 
 import json
+import math
 import sys
 import unittest
 from pathlib import Path
@@ -10,6 +11,7 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from carte import figure_carte
 from dashboard import creer_application
+from interface import carte_des_prix
 
 
 class CarteTest(unittest.TestCase):
@@ -26,6 +28,15 @@ class CarteTest(unittest.TestCase):
                     "nom_region", "prix_median_m2_appartement", "nb_ventes_appartement"])
         cls.app = creer_application(cls.lignes)
         cls.client = cls.app.server.test_client()
+
+    def test_le_graphe_responsif_a_son_propre_cadre_avant_la_legende(self):
+        # Dash donne 100 % de hauteur au graphe. Sans parent dédié, cette hauteur
+        # dépendrait de l'article entier et le canevas pourrait couvrir la légende.
+        blocs = carte_des_prix().children
+        position = next(i for i, bloc in enumerate(blocs) if getattr(bloc, "id", None) == "cadre-carte")
+        self.assertEqual(blocs[position].children.id, "carte-prix")
+        self.assertTrue(blocs[position].children.responsive)
+        self.assertEqual(blocs[position + 1].className, "legende-carte")
 
     def test_contours_de_metropole_et_d_outre_mer_servis_localement(self):
         with self.client.get("/donnees/contours-departements.geojson") as reponse:
@@ -63,6 +74,66 @@ class CarteTest(unittest.TestCase):
         self.assertEqual((code, nom), ("971", "Guadeloupe"))
         self.assertIn("indisponible", prix.lower())
         self.assertEqual(ventes, "0")
+
+    def test_les_contours_eux_memes_tiennent_dans_le_cadre_et_le_remplissent(self):
+        # On mesure les sommets du GeoJSON réellement servi, indépendamment du
+        # calcul d'emprise côté Python. En Web Mercator, le monde mesure 512 × 2^zoom
+        # pixels. Comparer les sommets au centre donne ainsi leurs positions à l'écran.
+        with self.client.get("/donnees/contours-departements.geojson") as reponse:
+            formes = json.loads(reponse.data)["features"]
+        mars = self.lignes[self.lignes.date_mois == "2025-03-01"]
+
+        def projeter(lon, lat):
+            y = math.log(math.tan(math.pi / 4 + math.radians(lat) / 2))
+            return (lon + 180) / 360, 0.5 - y / (2 * math.pi)
+
+        for region, zone in [("toutes", "metropole"), ("75", "auto"), ("94", "auto"),
+                             *(("toutes", code) for code in ("971", "972", "973", "974", "976"))]:
+            if region != "toutes":
+                attendues = [f for f in formes if f["properties"]["region"] == region]
+            elif zone == "metropole":
+                attendues = [f for f in formes if len(f["properties"]["code"]) == 2]
+            else:
+                attendues = [f for f in formes if f["properties"]["code"] == zone]
+            points = []
+            for forme in attendues:
+                geometrie = forme["geometry"]
+                polygones = geometrie["coordinates"]
+                if geometrie["type"] == "Polygon":
+                    polygones = [polygones]
+                for polygone in polygones:
+                    points.extend(projeter(lon, lat) for lon, lat in polygone[0])
+            self.assertTrue(points)
+            x, y = zip(*points)
+            for largeur, hauteur in [(320, 370), (720, 480), (1180, 620)]:
+                with self.subTest(region=region, zone=zone, largeur=largeur, hauteur=hauteur):
+                    fig = figure_carte(mars, "33", "2025-03-01", region, zone, taille=(largeur, hauteur))
+                    self.assertEqual(set(fig.data[0].locations), {f["properties"]["code"] for f in attendues})
+                    vue = fig.layout.map
+                    cx, cy = projeter(vue.center.lon, vue.center.lat)
+                    monde = 512 * 2 ** vue.zoom
+                    gauche = largeur / 2 + (min(x) - cx) * monde
+                    droite = largeur / 2 + (max(x) - cx) * monde
+                    haut = hauteur / 2 + (min(y) - cy) * monde
+                    bas = hauteur / 2 + (max(y) - cy) * monde
+                    # Les îles et pointes extrêmes doivent aussi laisser une petite
+                    # marge. Une carte miniature réussirait ce contrôle, d'où le
+                    # second critère : au moins 80 % du côté limitant est utile.
+                    self.assertGreaterEqual(min(gauche, largeur - droite, haut, hauteur - bas), 8)
+                    self.assertGreaterEqual(max((droite - gauche) / largeur, (bas - haut) / hauteur), .80)
+
+    def test_le_zoom_s_adapte_a_l_ecran_et_le_changement_de_mois_preserve_la_vue(self):
+        def cadrage(date, taille):
+            mois = self.lignes[self.lignes.date_mois == date]
+            return figure_carte(mois, "33", date, "toutes", "metropole", taille=taille).layout.map
+
+        mobile = cadrage("2025-03-01", (320, 370))
+        bureau = cadrage("2025-03-01", (1180, 620))
+        avril = cadrage("2025-04-01", (1180, 620))
+        self.assertGreater(bureau.zoom, mobile.zoom)
+        self.assertNotEqual(bureau.uirevision, mobile.uirevision)
+        self.assertEqual((avril.uirevision, avril.zoom, avril.center),
+                         (bureau.uirevision, bureau.zoom, bureau.center))
 
     def cliquer(self, code, region="toutes"):
         # On poste le point géographique comme le ferait Plotly lorsqu'on clique

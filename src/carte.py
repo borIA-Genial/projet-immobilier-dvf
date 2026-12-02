@@ -63,10 +63,7 @@ def perimetre_carte(region, zone):
     ouest, est = min(longitudes), max(longitudes)
     sud, nord = (degrees(asinh(tan(radians(lat)))) for lat in (min(latitudes), max(latitudes)))
     centre = {"lon": (ouest + est) / 2, "lat": degrees(atan(sinh(radians((sud + nord) / 2))))}
-    # À zoom 0, les 360° de la carte occupent 512 pixels. Le cadrage réserve
-    # des marges même sur un petit écran, puis laisse le lecteur zoomer librement.
-    zoom = log2(min(252 / (est - ouest), 328 / (nord - sud)) * 360 / 512)
-    return [forme["properties"] for forme in formes], centre, zoom
+    return [forme["properties"] for forme in formes], centre, (est - ouest, nord - sud)
 
 
 def echelle_prix():
@@ -85,7 +82,7 @@ def echelle_prix():
     return [*echelle, (1, precedent)]
 
 
-def figure_carte(comparaison, departement, date, region="toutes", zone="auto"):
+def figure_carte(comparaison, departement, date, region="toutes", zone="auto", taille=(360, 360)):
     """Associe les prix et les ventes du mois aux contours grâce au code INSEE.
 
     Le navigateur récupère le fichier géographique sur le serveur Dash local.
@@ -98,7 +95,13 @@ def figure_carte(comparaison, departement, date, region="toutes", zone="auto"):
         zone = "metropole"
     if region != "toutes":
         zone = "region"
-    territoires, centre, zoom = perimetre_carte(region, zone)
+    territoires, centre, (etendue_x, etendue_y) = perimetre_carte(region, zone)
+    largeur, hauteur = taille
+    # Le zoom 0 représente 360 degrés sur 512 pixels. On retient l'axe le plus
+    # contraignant pour garder tout le territoire à l'écran, Corse ou îles incluses.
+    # Les marges laissent 20 pixels entre les contours et chaque bord du cadre.
+    echelle = min((largeur - 40) / etendue_x, (hauteur - 40) / etendue_y)
+    zoom = log2(echelle * 360 / 512)
     observations = {ligne.code_departement: ligne for ligne in comparaison.itertuples()}
     codes, prix, details = [], [], []
     couleurs_trait, largeurs_trait = [], []
@@ -127,7 +130,7 @@ def figure_carte(comparaison, departement, date, region="toutes", zone="auto"):
     figure.update_layout(
         template="none", margin=dict(l=0, r=0, t=0, b=0), clickmode="event",
         map=dict(style="white-bg", center=centre, zoom=zoom, fitbounds=False,
-                 uirevision=f"{region}-{zone}"),
+                 uirevision=f"{region}-{zone}-{largeur}x{hauteur}"),
         hoverlabel=dict(bgcolor="#1c3049", font_color="white", align="left"),
     )
     return figure

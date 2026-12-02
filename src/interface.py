@@ -31,10 +31,13 @@ def carte_des_prix():
                 {"value": code, "label": nom} for code, nom in ZONES_CARTE.items()
             ], "metropole"), id="commandes-carte"),
         ], className="entete-carte"),
-        dcc.Graph(id="carte-prix", className="graphique graphique-carte", responsive=True, config={
+        dcc.Store(id="taille-carte"),
+        # Dash donne une hauteur de 100 % au graphique responsive. Le cadre en
+        # dessous du titre lui réserve sa propre hauteur, même au premier rendu.
+        html.Div(dcc.Graph(id="carte-prix", className="graphique", responsive=True, config={
             "displayModeBar": True, "displaylogo": False, "scrollZoom": False,
             "modeBarButtons": [["zoomInMap", "zoomOutMap", "resetViewMap"]],
-        }),
+        }), id="cadre-carte"),
         html.Ul(legende, className="legende-carte", **{"aria-label": "Prix médian en euros par mètre carré"}),
         html.P("Le contour foncé indique le département sélectionné. Survolez un département pour lire son prix et ses ventes.",
                className="aide-carte"),
