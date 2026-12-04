@@ -2,13 +2,13 @@
 
 **De juillet 2021 à juin 2026, quel lien observe-t-on entre l’évolution du prix médian au m² des appartements et celle du nombre de ventes dans les départements couverts par DVF ?**
 
-## Carte des prix par département
+## Tableau de bord
 
-![Carte de France métropolitaine en mars 2025. Les départements sont colorés selon le prix médian au m² des appartements. Un contour foncé marque la Gironde.](docs/carte-prix-departements.png)
+La capture présente le tableau de bord complet en **Gironde, en mars 2025**. La carte des prix se trouve dans « Comparaison des départements », entre les graphiques d’évolution et le classement.
 
-*Mars 2025. Plus le bleu est foncé, plus le prix médian au m² est élevé. En gris, le prix est indisponible. La Gironde, entourée en bleu foncé, affiche 3 477 €/m² et 665 ventes.*
+[Lancer le tableau de bord interactif sur son ordinateur](#lancer-le-projet-sur-son-ordinateur)
 
-[Voir la capture complète du tableau de bord](docs/dashboard-complet.png) · [Lancer le tableau de bord interactif sur son ordinateur](#lancer-le-projet-sur-son-ordinateur)
+![Tableau de bord complet en Gironde en mars 2025, avec les quatre indicateurs, l’évolution des prix et des ventes, la carte des prix par département et la comparaison des périodes.](docs/dashboard.png?v=8a3b867f)
 
 ## Ce que montrent les résultats
 
