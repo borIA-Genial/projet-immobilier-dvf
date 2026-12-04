@@ -6,7 +6,9 @@ Ce projet de géomarketing aide un réseau d’agences à repérer les marchés 
 
 Sur les **4 654 couples département–mois** pour lesquels les deux variations annuelles sont calculables, les prix et les ventes évoluent dans le même sens dans 2 397 cas. Ils évoluent en sens opposés dans 2 158 cas. Dans les 99 autres, au moins un indicateur est stable. Chaque couple compte une fois, quel que soit le volume vendu. Ces résultats décrivent une relation qui varie selon les marchés et les dates. Ils ne permettent pas d’attribuer les décisions d’achat à une variation de prix.
 
-![Tableau de bord de la Gironde en mars 2025. Le bandeau présente le prix médian, les ventes et leurs variations annuelles. Les deux derniers graphiques comparent les périodes choisies.](docs/dashboard.png)
+![Tableau de bord de la Gironde en mars 2025, avec quatre indicateurs, la carte des prix par département et les graphiques de comparaison.](docs/dashboard.png)
+
+*Gironde, mars 2025. Le bandeau affiche un prix médian de 3 477 €/m² et 665 ventes. En bas de page, le comparateur détaille l’écart avec mars 2024 (−204 €/m² et +122 ventes).*
 
 ## Lancer le projet sur son ordinateur
 
@@ -148,4 +150,6 @@ Les tests automatisés vérifient les indicateurs du bandeau et le rang selon le
 python -m unittest discover -s tests -v
 ```
 
-Lors de la vérification locale du 2 décembre 2026, les cinq requêtes métier ont été exécutées dans MySQL. Un nouvel appel à l’API géographique, suivi du calcul des rangs, a reproduit les 5 818 lignes et les 13 colonnes de la table lue par Dash. Dans Chrome, sélectionner « Nouvelle-Aquitaine » dans le filtre Région a fait passer le rang de la Gironde de 16ᵉ sur 97 à 1ᵉʳ sur 12 en mars 2025. Les quatre indicateurs et les huit graphiques ont été contrôlés sur des largeurs d’écran de 320 à 1 437 pixels.
+Lors de la vérification locale du 4 décembre 2026, les scripts SQL d’installation et les cinq requêtes métier ont été exécutés dans une base MySQL de test. Deux exécutions du pipeline avec l’API géographique ont reproduit les 5 818 lignes de la table lue par Dash, sans doublons. Les 22 tests automatisés sont passés.
+
+Dans le navigateur, les quatre indicateurs et les neuf graphiques, carte comprise, ont été vérifiés à 1 280 et 390 pixels. En mars 2025, le filtre « Nouvelle-Aquitaine » fait passer le rang de la Gironde de 16ᵉ sur 97 à 1ᵉʳ sur 12. Le clic sur un département de la carte change la sélection et conserve le mois. Le comparateur retrouve les totaux de 1 574 et 1 942 ventes pour les deux trimestres de l’exemple. La sélection de la Haute-Marne en juin 2026 signale l’absence d’observation.
