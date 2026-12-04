@@ -8,7 +8,7 @@ La capture présente le tableau de bord complet en **Gironde, en mars 2025**. La
 
 [Lancer le tableau de bord interactif sur son ordinateur](#lancer-le-projet-sur-son-ordinateur)
 
-![Tableau de bord complet en Gironde en mars 2025, avec les quatre indicateurs, l’évolution des prix et des ventes, la carte des prix par département et la comparaison des périodes.](docs/dashboard.png?v=8a3b867f)
+![Tableau de bord complet en Gironde en mars 2025, avec les quatre indicateurs, l’évolution des prix et des ventes, la carte des prix par département et la comparaison des périodes.](https://raw.githubusercontent.com/borIA-Genial/projet-immobilier-dvf/dab5b5f04f7f2766b5e87cd183721296819a71c8/docs/dashboard.png)
 
 ## Ce que montrent les résultats
 
