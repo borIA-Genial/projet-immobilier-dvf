@@ -2,13 +2,19 @@
 
 **De juillet 2021 à juin 2026, quel lien observe-t-on entre l’évolution du prix médian au m² des appartements et celle du nombre de ventes dans les départements couverts par DVF ?**
 
+## Carte des prix par département
+
+![Carte de France métropolitaine en mars 2025. Les départements sont colorés selon le prix médian au m² des appartements. Un contour foncé marque la Gironde.](docs/carte-prix-departements.png)
+
+*Mars 2025. Plus le bleu est foncé, plus le prix médian au m² est élevé. En gris, le prix est indisponible. La Gironde, entourée en bleu foncé, affiche 3 477 €/m² et 665 ventes.*
+
+[Voir la capture complète du tableau de bord](docs/dashboard-complet.png) · [Lancer le tableau de bord interactif sur son ordinateur](#lancer-le-projet-sur-son-ordinateur)
+
+## Ce que montrent les résultats
+
 Ce projet de géomarketing aide un réseau d’agences à repérer les marchés où l’activité reprend et à situer un département par rapport à ses voisins. En Gironde, par exemple, les ventes ont augmenté de **22,47 %** entre mars 2024 et mars 2025, tandis que le prix médian au m² a baissé de **5,54 %**. Le classement situe alors la Gironde au 1er rang de Nouvelle-Aquitaine et au 16e rang des départements couverts, avec 665 ventes.
 
 Sur les **4 654 couples département–mois** pour lesquels les deux variations annuelles sont calculables, les prix et les ventes évoluent dans le même sens dans 2 397 cas. Ils évoluent en sens opposés dans 2 158 cas. Dans les 99 autres, au moins un indicateur est stable. Chaque couple compte une fois, quel que soit le volume vendu. Ces résultats décrivent une relation qui varie selon les marchés et les dates. Ils ne permettent pas d’attribuer les décisions d’achat à une variation de prix.
-
-![Tableau de bord de la Gironde en mars 2025, avec quatre indicateurs, la carte des prix par département et les graphiques de comparaison.](docs/dashboard.png)
-
-*Gironde, mars 2025. Le bandeau affiche un prix médian de 3 477 €/m² et 665 ventes. En bas de page, le comparateur détaille l’écart avec mars 2024 (−204 €/m² et +122 ventes).*
 
 ## Lancer le projet sur son ordinateur
 
