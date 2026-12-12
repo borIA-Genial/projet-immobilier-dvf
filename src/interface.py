@@ -4,6 +4,8 @@ Les composants décrivent ce que le navigateur affiche. Un identifiant relie cha
 zone de la page à une entrée ou à une sortie des callbacks de dashboard.py.
 """
 
+from unicodedata import combining, normalize
+
 from dash import dcc, html
 
 from carte import CLASSES_PRIX, SANS_PRIX
@@ -13,6 +15,16 @@ ZONES_CARTE = {
     "metropole": "France métropolitaine", "971": "Guadeloupe", "972": "Martinique",
     "973": "Guyane", "974": "La Réunion", "976": "Mayotte",
 }
+
+
+def option_filtre(libelle, valeur):
+    """Permet de rechercher un libellé avec ou sans accents sans changer sa valeur."""
+    # Dash recherche déjà dans le libellé affiché. On complète son index avec
+    # une version sans accents. NFD sépare chaque lettre de son accent et
+    # combining identifie les marques à ignorer. Le code de la base reste intact.
+    # Ainsi « 69 », « Rhône » et « Rhone » désignent le même département.
+    sans_accents = "".join(c for c in normalize("NFD", libelle) if not combining(c))
+    return {"label": libelle, "value": valeur, "search": sans_accents}
 
 
 def carte_des_prix():
@@ -28,7 +40,7 @@ def carte_des_prix():
         html.Div([
             html.Div([html.H3("Prix médian au m² par département"), html.P(id="lecture-carte")]),
             html.Div(filtre("zone-carte", "Territoire affiché", [
-                {"value": code, "label": nom} for code, nom in ZONES_CARTE.items()
+                option_filtre(nom, code) for code, nom in ZONES_CARTE.items()
             ], "metropole"), id="commandes-carte"),
         ], className="entete-carte"),
         dcc.Store(id="taille-carte"),
@@ -181,9 +193,10 @@ def carte_graphique(identifiant, titre, id_lecture=None, description=None):
             entete,
             dcc.Graph(
                 id=identifiant,
-                # Les deux comparaisons définissent leur hauteur dans la figure.
-                # Les six autres graphiques suivent la hauteur de leur carte CSS.
-                responsive="auto" if identifiant in ("compar-prix", "compar-ventes") else True,
+                # La grille CSS réserve une ligne pour le dessin, y compris pour
+                # les comparaisons. Dash ajuste la figure à cet espace après un
+                # changement de largeur ou une rotation du téléphone.
+                responsive=True,
                 clear_on_unhover=identifiant == "calendrier",
                 config={
                     "responsive": True,

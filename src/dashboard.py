@@ -18,7 +18,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from carte import URL_CONTOURS, contours_departements, figure_carte
 from config import creer_moteur
 from graphiques import figure_calendrier, figure_divergences, figures_marche, figures_periodes
-from interface import ZONES_CARTE, creer_layout, tableau_periodes
+from interface import ZONES_CARTE, creer_layout, option_filtre, tableau_periodes
 from periodes import (
     classe_variation, lecture_comparaison, libelle_mois, lignes_comparaison, mois_precedent, montant, nombre_fr,
     periodes_initiales, pourcentage_annuel, variation_mensuelle,
@@ -130,9 +130,20 @@ def creer_application(donnees: pd.DataFrame) -> Dash:
     # entre Python et le navigateur. Les libellés en français sont réservés à l'écran.
     if donnees.empty:
         raise ValueError("La table de résultats est vide. Lance d’abord python src/pipeline.py.")
-    donnees = donnees.assign(date_mois=pd.to_datetime(donnees["date_mois"]).dt.strftime("%Y-%m-%d"))
+    # Les noms DVF perdent parfois leurs accents. Pour afficher le même nom
+    # dans la carte, le menu et les graphiques, on reprend celui des contours
+    # locaux grâce au code INSEE. Si le code est absent, on garde le nom DVF.
+    # Seul l'affichage change, sans modifier la table ni rappeler l'API.
+    noms_carte = {
+        forme["properties"]["code"]: forme["properties"]["nom"]
+        for forme in contours_departements()["features"]
+    }
+    donnees = donnees.assign(
+        date_mois=pd.to_datetime(donnees["date_mois"]).dt.strftime("%Y-%m-%d"),
+        nom_departement=donnees["code_departement"].map(noms_carte).fillna(donnees["nom_departement"]),
+    )
     mois = sorted(donnees["date_mois"].unique())
-    options_mois = [{"label": libelle_mois(m), "value": m} for m in mois]
+    options_mois = [option_filtre(libelle_mois(m), m) for m in mois]
     departements = donnees[["code_departement", "nom_departement", "code_region", "nom_region"]].drop_duplicates()
     departements = departements.sort_values("code_departement")
     # Les callbacks du comparateur et des historiques accèdent toujours à un
@@ -144,13 +155,13 @@ def creer_application(donnees: pd.DataFrame) -> Dash:
     }
     noms = departements.set_index("code_departement")["nom_departement"]
     regions = departements[["code_region", "nom_region"]].drop_duplicates().sort_values("nom_region")
-    options_regions = [{"label": "Toutes les régions", "value": "toutes"}] + [
-        {"label": r.nom_region, "value": r.code_region} for r in regions.itertuples()
+    options_regions = [option_filtre("Toutes les régions", "toutes")] + [
+        option_filtre(r.nom_region, r.code_region) for r in regions.itertuples()
     ]
 
     def options_departements(region):
         selection = departements if region == "toutes" else departements[departements.code_region == region]
-        return [{"label": f"{d.code_departement} · {d.nom_departement}", "value": d.code_departement}
+        return [option_filtre(f"{d.code_departement} · {d.nom_departement}", d.code_departement)
                 for d in selection.itertuples()]
 
     # L'exemple du README est aussi le point d'entrée de l'exploration.

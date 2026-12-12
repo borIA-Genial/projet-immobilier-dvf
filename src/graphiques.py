@@ -35,7 +35,7 @@ def figure_base():
     # reste disponible pour la sélection d'un mois ou d'un département dans Dash.
     figure = go.Figure()
     figure.update_layout(
-        template="none", height=265, margin=dict(l=58, r=18, t=18, b=44),
+        template="none", margin=dict(l=58, r=18, t=18, b=44),
         paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
         font=dict(family="Arial, sans-serif", size=11, color=ENCRE),
         hoverlabel=dict(bgcolor=ENCRE, font_color="white", align="left"),
@@ -381,7 +381,6 @@ def figure_comparaison_periodes(lignes, etiquettes, prix):
     if not lignes:
         figure.update_xaxes(visible=False)
         figure.update_yaxes(visible=False)
-        figure.update_layout(height=155)
         signaler(figure, "Vérifiez les dates des deux périodes", centre=True)
         return figure
 
@@ -463,7 +462,7 @@ def figure_comparaison_periodes(lignes, etiquettes, prix):
         showgrid=False, range=[len(lignes) - .5, -.5], tickfont_size=10,
     )
     figure.update_layout(
-        annotations=annotations, height=max(175, 55 + 53 * len(lignes)),
+        annotations=annotations,
         margin=dict(l=94, r=85, t=10, b=42),
     )
     return figure

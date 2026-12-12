@@ -131,7 +131,11 @@ h1, h2, h3, p, dl, dt, dd { margin: 0; }
 .comparateur { min-width: 0; margin-top: 34px; padding: 21px; background: #edf3fa; border: 1px solid #bfcedf; border-top: 3px solid var(--bleu); border-radius: 9px; }
 .comparateur .entete-section { margin-bottom: 5px; }
 .comparateur .compar-contexte { color: #234f7b; font-size: .89rem; font-weight: 600; }
-.comparateur .carte-graphique { display: flex; flex-direction: column; }
+/* Le comparateur garde la même grille que les autres graphiques. La première
+   ligne s'adapte au titre et à sa description. La seconde réserve toujours
+   de la place aux deux observations, même quand Plotly recalcule la largeur
+   en passant de deux colonnes à une seule sur téléphone. */
+.comparateur .carte-graphique { --hauteur-graphique: 175px; }
 .compar-details { margin-top: 16px; }
 .compar-details summary { width: fit-content; min-height: 36px; padding-block: 8px; color: #234f7b; cursor: pointer; font-size: .9rem; font-weight: 650; }
 .compar-details summary:focus-visible { outline: 2px solid var(--bleu); outline-offset: 3px; }
@@ -159,7 +163,7 @@ h1, h2, h3, p, dl, dt, dd { margin: 0; }
 #compar-message:empty { margin: 0; }
 #compar-message:has(.mesure-comparaison) { display: flex; flex-wrap: wrap; gap: 4px 20px; }
 .mesure-comparaison { min-width: 0; }
-.mesure-comparaison strong { white-space: normal; }
+.mesure-comparaison strong { display: inline-block; max-width: 100%; vertical-align: top; }
 .tableau-periodes { width: 100%; border-collapse: collapse; font-size: .85rem; line-height: 1.35; font-variant-numeric: tabular-nums; }
 .tableau-periodes th, .tableau-periodes td { text-align: right; padding: 8px; border-top: 1px solid var(--trait); }
 .tableau-periodes thead th { color: var(--texte-doux); background: #e4edf7; font-size: .76rem; font-weight: 600; }

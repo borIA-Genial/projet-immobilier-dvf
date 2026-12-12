@@ -7,9 +7,28 @@ from pathlib import Path
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from dashboard import indicateurs
+from dashboard import creer_application, indicateurs
 from graphiques import figures_periodes, historique_mensuel
+from interface import carte_graphique, option_filtre
 from periodes import lignes_comparaison
+
+
+class FiltresTest(unittest.TestCase):
+    def test_accents_du_libelle_et_recherche_sans_accents(self):
+        for nom, recherche in [("février 2025", "fevrier 2025"), ("La Réunion", "La Reunion"),
+                               ("Auvergne-Rhône-Alpes", "Auvergne-Rhone-Alpes")]:
+            with self.subTest(nom=nom):
+                option = option_filtre(nom, "01")
+                self.assertEqual((option["label"], option["search"], option["value"]), (nom, recherche, "01"))
+
+    def test_nom_de_la_carte_dans_le_menu_sans_modifier_les_donnees_dvf(self):
+        donnees = pd.DataFrame([{
+            "date_mois": "2025-03-01", "code_departement": "69", "nom_departement": "Rhone",
+            "code_region": "84", "nom_region": "Auvergne-Rhône-Alpes",
+        }])
+        menu = creer_application(donnees).layout["departement"]
+        self.assertEqual(menu.options[0], {"label": "69 · Rhône", "search": "69 · Rhone", "value": "69"})
+        self.assertEqual(donnees.loc[0, "nom_departement"], "Rhone")
 
 
 class IndicateursTest(unittest.TestCase):
@@ -91,6 +110,20 @@ class GraphiquesComparaisonTest(unittest.TestCase):
             {"prix_median_m2_appartement": [2410, 2570], "nb_ventes_appartement": [10, 11]},
             index=["2025-09-01", "2025-10-01"],
         )
+
+    def test_comparateur_confie_la_taille_au_conteneur_meme_si_les_dates_sont_invalides(self):
+        # Le passage d'une colonne à deux ne doit pas laisser une taille figée
+        # dans la figure. Ce contrat doit tenir aussi pendant une saisie incomplète.
+        lignes = lignes_comparaison(self.historique, [
+            ("2025-09-01", "2025-09-01"), ("2025-10-01", "2025-10-01"),
+        ])
+        for selection in (lignes, []):
+            for identifiant, figure in zip(("compar-prix", "compar-ventes"), figures_periodes(selection)):
+                with self.subTest(graphe=identifiant, dates_valides=bool(selection)):
+                    graphe = carte_graphique(identifiant, "Comparaison").children[1]
+                    self.assertIs(graphe.responsive, True)
+                    self.assertIsNone(figure.layout.height)
+                    self.assertIsNone(figure.layout.width)
 
     def test_deux_mois_identiques_restent_lisibles_et_affichent_des_ventes_entieres(self):
         septembre = ("2025-09-01", "2025-09-01")
