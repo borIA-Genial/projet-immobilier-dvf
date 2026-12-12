@@ -4,11 +4,11 @@
 
 ## Tableau de bord
 
-La capture présente le tableau de bord complet en **Gironde, en mars 2025**. La carte des prix se trouve dans « Comparaison des départements », entre les graphiques d’évolution et le classement.
+La capture présente le tableau de bord complet en **Gironde, en mars 2025**. La carte des prix se trouve dans « Comparaison des départements », entre les graphiques d’évolution et le classement. Sur GitHub, la capture est fixe. Pour utiliser les filtres et cliquer sur la carte, il faut lancer Dash sur son ordinateur.
 
-[Lancer le tableau de bord interactif sur son ordinateur](#lancer-le-projet-sur-son-ordinateur)
+[Agrandir la capture complète](docs/dashboard.png) · [Lancer le tableau de bord interactif](#lancer-le-projet-sur-son-ordinateur)
 
-![Tableau de bord complet en Gironde en mars 2025, avec les quatre indicateurs, l’évolution des prix et des ventes, la carte des prix par département et la comparaison des périodes.](https://raw.githubusercontent.com/borIA-Genial/projet-immobilier-dvf/dab5b5f04f7f2766b5e87cd183721296819a71c8/docs/dashboard.png)
+![Tableau de bord complet en Gironde en mars 2025, avec les quatre indicateurs, l’évolution des prix et des ventes, la carte des prix par département et la comparaison des périodes.](https://raw.githubusercontent.com/borIA-Genial/projet-immobilier-dvf/01c6810c228b740715f6ea28c05f996ae20f2540/docs/dashboard.png)
 
 ## Ce que montrent les résultats
 
@@ -50,6 +50,8 @@ Le fichier [sql/analyses.sql](sql/analyses.sql) s’exécute aussi dans le clien
 ## Lire le tableau de bord
 
 Le tableau de bord s’ouvre sur **Gironde · mars 2025**. Les quatre indicateurs du bandeau décrivent le département et le mois sélectionnés.
+
+Les filtres acceptent les recherches avec ou sans accents. Par exemple, « Rhône », « Rhone » et « 69 » permettent de retrouver le même département. Les libellés de la carte locale fournissent l’orthographe accentuée des départements à partir de leur code INSEE.
 
 | Indicateur | Valeur en mars 2025 | Repère pour l’interpréter |
 |---|---:|---|
@@ -130,7 +132,9 @@ La préparation écrit les résultats avec `to_sql(..., if_exists="replace")` da
 | 4. Comment les ventes ont-elles évolué d’une période de douze mois à la suivante ? | De juillet à juin, les totaux successifs sont de 483 014 ventes en 2021–2022, 429 603 en 2022–2023, 330 655 en 2023–2024, 353 622 en 2024–2025 et 362 659 en 2025–2026. |
 | 5. Dans quels départements le prix médian et les ventes ont-ils le plus souvent évolué en sens opposés sur un an ? | Sur 48 mois comparables, l’Yonne arrive en tête (33 mois), suivie du Pas-de-Calais et de la Guadeloupe (32 chacun), des Alpes-de-Haute-Provence (31) et des Côtes-d’Armor (30). |
 
-Les questions 3 à 5 comparent des départements sur une durée commune. Pour les questions 3 et 4, cela représente 96 départements renseignés sur 60 mois. La question 5 exige 48 comparaisons annuelles exploitables. La question 2 compte les 97 départements renseignés aux deux dates comparées.
+**Pourquoi le graphique indique-t-il 33 départements alors que la question 2 en compte 29 ?** En mars 2025, sur les 97 départements comparables, 29 cumulent une baisse des prix et une hausse des ventes. Dans 4 autres, les prix augmentent et les ventes baissent. Les deux couleurs de la barre représentent ces deux situations, soit 33 départements au total.
+
+Les questions 3 à 5 comparent des départements sur une durée commune. Pour les questions 3 et 4, cela représente 96 départements renseignés sur 60 mois. La question 5 exige 48 comparaisons annuelles exploitables.
 
 Pour expliquer une requête à l’oral, commencer par **ce qu’une ligne du résultat représente**. Dans la question 3, par exemple, une ligne représente un département. `WHERE` retient les dates, `GROUP BY` regroupe ses mois, `HAVING COUNT(*) = 60` garde les historiques complets et `ORDER BY … LIMIT 5` renvoie les cinq plus gros volumes. Les commentaires des cinq requêtes détaillent leur raisonnement. [sql/analyses.sql](sql/analyses.sql)
 
@@ -150,12 +154,12 @@ Dans Dash, choisir ensuite la Gironde en mars 2025 et retrouver les 665 ventes. 
 
 Sur la carte, la Gironde passe de **3 477 €/m² en mars 2025** à **3 636 €/m² en avril**, ce qui franchit le seuil de couleur de 3 500 €/m². Le prix de la Haute-Marne est indisponible en juin 2026. Les tests de la carte vérifient les 101 contours servis en local, les sélections autorisées, les prix mensuels et la distinction entre zéro vente et un prix inconnu.
 
-Les tests automatisés vérifient les indicateurs du bandeau et le rang selon le périmètre choisi. Pour les deux graphiques du comparateur, ils couvrent aussi les prix de fin de période, les moyennes sur des durées différentes, les dates inversées et la distinction entre mois absent et zéro vente. Depuis la racine du projet, avec l’environnement Python activé, lancer la commande suivante. Les tests utilisent des données d’exemple et peuvent s’exécuter sans connexion à MySQL ni à l’API.
+Les tests automatisés couvrent le classement, les erreurs de l’API, les filtres, les indicateurs, la carte et les deux graphiques du comparateur. Ils vérifient aussi les prix de fin de période, les moyennes sur des durées différentes, les dates inversées et la distinction entre mois absent et zéro vente. Ils utilisent des données d’exemple et fonctionnent sans connexion à MySQL ni à l’API. Depuis la racine du projet, avec l’environnement Python activé, exécuter la commande suivante.
 
 ```bash
 python -m unittest discover -s tests -v
 ```
 
-Lors de la vérification locale du 4 décembre 2026, les scripts SQL d’installation et les cinq requêtes métier ont été exécutés dans une base MySQL de test. Deux exécutions du pipeline avec l’API géographique ont reproduit les 5 818 lignes de la table lue par Dash, sans doublons. Les 22 tests automatisés sont passés.
+Le 12 décembre 2026, les **29 tests automatisés** ont réussi. Un contrôle séparé a permis d’exécuter les scripts d’installation et les cinq requêtes métier dans une base MySQL de test. Deux exécutions du pipeline avec l’API géographique ont produit les mêmes 5 818 lignes sur 13 colonnes, sans doublons. Les prix et les volumes transmis à la carte concordent avec les observations de la base sur les 60 mois.
 
-Dans le navigateur, les quatre indicateurs et les neuf graphiques, carte comprise, ont été vérifiés à 1 280 et 390 pixels. En mars 2025, le filtre « Nouvelle-Aquitaine » fait passer le rang de la Gironde de 16ᵉ sur 97 à 1ᵉʳ sur 12. Le clic sur un département de la carte change la sélection et conserve le mois. Le comparateur retrouve les totaux de 1 574 et 1 942 ventes pour les deux trimestres de l’exemple. La sélection de la Haute-Marne en juin 2026 signale l’absence d’observation.
+Dans le navigateur, le tableau de bord affiche quatre indicateurs et neuf graphiques, carte comprise. Le redimensionnement a été vérifié sur sept largeurs de 320 à 1 600 pixels. En mars 2025, le filtre « Nouvelle-Aquitaine » fait passer le rang de la Gironde de 16ᵉ sur 97 à 1ᵉʳ sur 12. Le clic sur un département de la carte change la sélection et conserve le mois. Le comparateur retrouve les totaux de 1 574 et 1 942 ventes pour les deux trimestres de l’exemple. La sélection de la Haute-Marne en juin 2026 signale l’absence d’observation.
